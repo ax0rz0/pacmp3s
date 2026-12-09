@@ -1,11 +1,11 @@
 """tool_arm: `pac_event tool 2` turns the right (robotic) arm into a rotary drill.
 
-  0.00  the exo-frame assembles around the netrunner vambrace (grows into place), servo whir, the arm comes up and the hand closes into a fist (stance animation, arm bones only)
+  0.00  the exo-frame assembles around the netrunner vambrace (grows into place), the arm comes up and the hand closes into a fist (stance animation, arm bones only)
   0.42  the two armour shells (gull-wing) unlock and swing open: brass gears rise and start turning, the core lights up in the netrunner theme colour (same nr_theme proxy)
   0.85  the finned barrel slides out of the front collar over the fist, braced by two hydraulic pistons
-  1.45  the fluted drill bit extends from the barrel nose, 1.75 spin-up, from 2.55 a steady whir, sparks at the tip, a slight vibration
+  1.45  the fluted drill bit extends from the barrel nose, spins up from 1.75, a slight vibration from 2.3, sparks at the tip from 2.5
 Off (`pac_event tool 0`) hides everything at once.  Parts: model2 on Bone "right forearm" (url OBJ for the fitted machinery, stock PHX gears and a hunter sphere), proxies on
-Size / Angles / AngleOffset / Position / Alpha / Color (timeex() restarts on every toggle), legacy `sound` parts with built-in HL2 sounds under timerx events, one particles emitter.
+Size / Angles / AngleOffset / Position / Alpha / Color (timeex() restarts on every toggle), one particles emitter.  Silent: no sound parts.
 
     python tool_arm.py geom|anim|render|outfit|all
 """
@@ -190,14 +190,6 @@ def proxies(show, pl):
     return px
 
 
-SOUNDS = [(0.0, 'npc/dog/dog_servo2.wav', 0.55, False, 'servo whir (the frame assembles)'),
-          (0.42, 'npc/roller/mine/combine_mine_deploy1.wav', 0.7, False, 'shells unlock and open'),
-          (0.85, 'npc/turret_floor/deploy.wav', 0.65, False, 'barrel slides out'),
-          (1.42, 'npc/roller/blade_out.wav', 0.55, False, 'drill bit extends'),
-          (1.75, 'ambient/machines/spinup.wav', 0.45, False, 'spin up'),
-          (2.55, 'npc/manhack/mh_blade_loop1.wav', 0.28, True, 'steady whir (loops)')]
-
-
 def build_root_children(show, base=1):
     import outfit_lib as ol
     from emote_parts import sprite
@@ -242,10 +234,6 @@ def build_root_children(show, base=1):
     kids += model('drill', 'drill', obj_url('drill'), pl['drill']['pos'] + np.array([9.0, 0, 0]), size=0.0, material='models/shiny', color=(0.78, 0.8, 0.84), children=drill_kids)
     hand = {'Bone': 'right hand', 'ClassName': 'bone2', 'Name': 'hand folds away inside the barrel (bone scale, children too)', 'ScaleChildren': True, 'UniqueID': uid('hand')}
     kids += ol.part(b2, hand, prox_parts('hand', b3))
-    for i, (t0, path, vol, loop, label) in enumerate(SOUNDS):
-        snd = {'ClassName': 'sound', 'Name': label, 'UniqueID': uid('snd%d' % i), 'Sound': path, 'Volume': vol, 'Pitch': 0.3922, 'MinPitch': 100, 'MaxPitch': 100, 'SoundLevel': 72,
-               'Loop': loop}
-        kids += ol.part(b2, ol.timerx_event(SLUG, 'snd_timer%d' % i, t0, '%.2f s: %s' % (t0, label)), ol.part(b3, snd))
     ev = ol.command_event(SLUG, COMMAND, 'Tool arm  (pac_event %s 2 / 0)' % COMMAND)
     return ol.part(base, ev, kids), js, miss
 
