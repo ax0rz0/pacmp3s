@@ -249,7 +249,17 @@ class Solver:
         h = norm(fa * math.cos(w) + bw * math.sin(w))
         inward = np.array([0, -sg, 0.0])
         nr = inward - h * float(np.dot(inward, h))
-        if np.linalg.norm(nr) < 0.2:
+        if self.style.get('smooth_palm', False):
+            # continuous palm reference: blend 'towards the body' into 'up' as the hand points sideways (the hard switch below flips the palm roll by ~120 degrees within a frame)
+            n1 = float(np.linalg.norm(nr))
+            nz = Z - h * float(np.dot(Z, h))
+            nz = nz / max(float(np.linalg.norm(nz)), 1e-6)
+            wgt = min(max(n1 / 0.5, 0.0), 1.0)
+            wgt = wgt * wgt * (3.0 - 2.0 * wgt)
+            nr = (nr / max(n1, 1e-6)) * wgt + nz * (1.0 - wgt)
+            if np.linalg.norm(nr) < 1e-6:
+                nr = nz
+        elif np.linalg.norm(nr) < 0.2:
             nr = Z - h * float(np.dot(Z, h))
         nr = norm(nr)
         n = axis_rot(h, -sg * rad(P[pre + 'proll'])) @ nr
